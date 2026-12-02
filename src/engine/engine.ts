@@ -43,6 +43,7 @@ export function applyAction(state: GameState, action: Action): GameState {
     case 'emplace': K.doEmplace(s, action); break;
     case 'stratagem': K.doStratagem(s, action); break;
     case 'orderAssault': K.doAssaultDecision(s, true); break;
+    case 'refugees': K.doRefugees(s, action.accept); break;
     case 'holdSiege': K.doAssaultDecision(s, false); break;
     default: fail(`Unknown action ${(action as any).type}`);
   }
@@ -73,6 +74,7 @@ export function pendingActors(s: GameState): Actor[] {
       return out;
     }
     case 'chooseCharacter': return CHARACTERS.filter((c) => !s.turn.done.includes(c));
+    case 'refugeeDecision': return [...CHARACTERS];
     case 'defenderTurn': return [s.turn.current!];
     case 'draftPick': return [s.pendingDraft!.actor];
     case 'warlordTurn':
@@ -130,6 +132,7 @@ export function legalBuildActions(s: GameState, actor: Actor): Action[] {
   }
   if (s.step === 'hornsDecision' && actor === 'warlord') return [{ type: 'soundHorns' }, { type: 'holdHorns' }];
   if (s.step === 'assaultDecision' && actor === 'warlord') return [{ type: 'orderAssault' }, { type: 'holdSiege' }];
+  if (s.step === 'refugeeDecision' && actor !== 'warlord') return [{ type: 'refugees', accept: true }, { type: 'refugees', accept: false }];
   const side = sideOf(actor);
   for (const slot of allSlots(side)) out.push(...legalBuildsForSlot(s, actor, slot));
   for (const deck of Object.keys((RULES.draftCosts as any)[side])) push({ type: 'draft', actor, deck });

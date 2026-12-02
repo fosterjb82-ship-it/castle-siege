@@ -1,7 +1,7 @@
 # Castle Siege — Game Design Document (Beta Build Spec)
 
 > **Working title:** Castle Siege (final name TBD)
-> **Status:** v0.2. It adds the three-phase structure (Build → Siege → Assault) with a relief-army clock, plus food, the garrison cap and new siege engines. Everything marked *[tunable]* is a starting value to change during playtesting.
+> **Status:** v0.3 adds refugees (the Burn the Villages card, inspired by the siege of Vienna, 1683). v0.2 added the three-phase structure (Build → Siege → Assault) with a relief-army clock, plus food, the garrison cap and new siege engines. Everything marked *[tunable]* is a starting value to change during playtesting.
 > **Build status:** the beta implements v0.2 including milestone M7: the three phases, the relief clock, food, the garrison cap, the new engines and the stratagem cards. Open numbers are in Section 20.
 > **Purpose:** this document is the handoff to a Claude Code build session. It holds the full rules, data and scope needed to build a testable beta.
 > **Source of truth for brainstorm history:** "Castle Siege Game — Design Doc (Working Draft)" (claude.ai Docs). This spec supersedes it where they differ.
@@ -268,6 +268,16 @@ Troop positions are **visible by default**. Generals of old lit campfires in one
 - **Cost:** drafting stratagems uses picks the Warlord could spend on engines or troops. An unused stratagem is a dead card in the Assault.
 - On the table: the Warlord tracks the real positions behind a screen, with the board showing the campfires.
 
+### Refugees: Burn the Villages [Decided: a Warlord card; refusing strengthens the attacker] [Proposed: numbers]
+*Inspired by the siege of Vienna (1683): refugees from the countryside flooded into the city ahead of the Ottoman army and strained its food stores.*
+
+- **Burn the Villages** is a Warlord Tactics card (2 copies), drafted in the Build Phase and played as an action during the Siege phase. It is public: everyone sees the refugees arrive. The Warlord chooses the timing, for example when he sees the larder running low.
+- The defenders decide together, at once:
+  - **Open the gates:** +3 Population (more townsfolk to Levy as Militia) and **+1 Food upkeep every round** for the rest of the game *[tunable]*. More hands to fight, more mouths to feed.
+  - **Bar the gates:** the Warlord presses the refugees into labor and gains **+3 Timber, +2 Supplies** *[tunable]*. Refusing costs the defenders nothing directly, but it arms the attacker.
+- Either way the Warlord gets something, so the card is worth a draft pick. In the Assault it has no effect.
+- Refugees arrive only through this card (no automatic refugees at the War Horns), and there is no event deck.
+
 ### Rejected for now (to keep the game simple)
 - **Starvation win** (the castle surrenders): rejected. It would make waiting dominant.
 - **Rationing** (eat less, fight weaker): left out. During the blockade there is little fighting, so rationing would almost always be right and wouldn't be a real decision.
@@ -441,6 +451,7 @@ Board troops are the standing army trained during the Build Phase. Troop cards i
 | Bridge | scout | Engines ignore this lane's moat this round **[Decided concept]** | 2 |
 | Night March | (Siege) | Stratagem: secretly move up to 5 troops to an adjacent approach (Section 9) **[Decided concept]** | 2 |
 | Campfires | (Siege) | Stratagem: one approach looks like it holds 4 more troops (Section 9) **[Decided concept]** | 2 |
+| Burn the Villages | (Siege) | Refugees at the gates: defenders take them in (+3 Population, +1 Food upkeep per round) or bar the gates (Warlord +3 Timber, +2 Supplies) (Section 9) **[Decided concept]** | 2 |
 
 ### Warlord — Troops deck
 | Card | Speed | Effect | Copies |
@@ -473,7 +484,7 @@ Simple, rule-based, seeded. It should be beatable but threatening.
 - **Build rounds 1–3:** prioritize economy (Supply Line, Foraging Camp), then War Camp and Siege Workshop. Recruit to keep troops ≤ Supply Rating.
 - **Build rounds 4+:** draft heavily (engines and directional assaults for the target lane). Choose the **target lane** = the lane with the lowest (structure Defense + troops + towers), with the main camp's lane as a tiebreaker.
 - **War Horns:** sound when army Strength ≥ (total defender Strength + 6) *[tunable]*, or by round 6 (the beta's tuned value), or at round 8.
-- **Siege (blockade):** emplace Catapults where towers cover the target lane, then a Trebuchet. Night March the army into the target lane and light Campfires on a decoy lane. Recruit, harass Granaries, and bring up Rams and Siege Towers.
+- **Siege (blockade):** emplace Catapults where towers cover the target lane, then a Trebuchet. Play Burn the Villages. Night March the army into the target lane and light Campfires on a decoy lane. Recruit, harass Granaries, and bring up Rams and Siege Towers.
 - **When to order the Assault [Proposed]:** when the defenders are hungry, the target lane's towers are down, or its wall or gate is below half HP. In any case after at most 2 Siege rounds (`ai.maxBlockadeRounds`), since waiting shortens the Assault.
 - **Siege plays:** 2 cards on the target lane, 1 feint (Decoy or a weak card) on another lane. Switch target if a different lane gets breached.
 - **Difficulty:** Easy / Normal / Hard scale the Warlord's income (×0.75 / ×1 / ×1.25) *[tunable]*.
@@ -578,6 +589,8 @@ Effects should use a small set of typed effect handlers (`attackBonus`, `defense
 - [ ] Should defender buildings keep producing Stone/Wood/Gold under blockade, or does all income stop?
 - [ ] Keep or drop the "Warlord has no troops left" instant win?
 - [ ] Rationing: worth adding later if hunger needs a decision attached?
+- [ ] Event deck (refugees, plague, storms, deserters, messengers): later? Refugees are a Warlord card for now
+- [ ] Mines and counter-mines (Vienna 1683): considered, not wanted for now
 - [ ] Lane combat formula and casualty rule (Section 10 is a first pass)
 - [ ] Should the unkept draft cards go to a shared face-up row in co-op?
 - [ ] Barbican upgrade (adds tower slots beside a gate) — later or in the beta?

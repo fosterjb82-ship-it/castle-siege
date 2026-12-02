@@ -182,5 +182,13 @@
   "stratagems": {
     "nightMarchMax": 5,
     "campfiresPhantom": 4
+  },
+  "refugees": {
+    "population": 3,
+    "foodUpkeep": 1,
+    "refuseGain": {
+      "timber": 3,
+      "supplies": 2
+    }
   }
 }

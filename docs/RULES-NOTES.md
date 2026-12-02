@@ -59,6 +59,10 @@ The spec (`docs/GDD.md`, v0.1) leaves some details open. This file lists every p
   - **Campfires** adds +4 phantom troops to one approach.
 
   The engine tracks an offset per approach; defenders see `max(0, actual + offset)`. Visible changes such as recruits, normal marches and casualties change the actual and the shown count together. The details are logged for the Warlord only; defenders see "Something stirs in the Warlord's camp tonight…". In the Assault, stratagem cards have no effect.
+- **Burn the Villages** is played through the same `stratagem` action, but it's public. It pauses the game at step `refugeeDecision`, where any defender answers `{ type: 'refugees', accept }`; the Warlord's action is spent once they decide.
+  - Accepting: `population += 3`, and `state.refugees += 1`. Each refugee group adds `rules.refugees.foodUpkeep` (1) to every round's Food upkeep. Refugees later levied as Militia also count as troops for upkeep: the families still eat.
+  - Barring: the Warlord gains `rules.refugees.refuseGain`.
+  - The defender AI accepts only if its stores can feed the extra mouths until the relief arrives.
 - **The Assault reveals** the true count in every approach and logs which approaches were faked.
 - **AI:** the defender AI judges threat by apparent counts during the Siege phase, and doesn't peek at the truth. The AI Warlord storms after at most `rules.ai.maxBlockadeRounds` (2) Siege rounds, or earlier once the defenders are hungry, the towers are down or the target lane is half broken.
 

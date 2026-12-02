@@ -27,9 +27,9 @@ export function runAI(state: GameState, opts: { autoResolve?: boolean; maxSteps?
     const pending = pendingActors(s);
     if (!pending.length) break;
     let actor: Actor | undefined;
-    if (s.step === 'chooseCharacter' || (s.step === 'setup' && pending.includes('lord'))) {
+    if (s.step === 'chooseCharacter' || s.step === 'refugeeDecision' || (s.step === 'setup' && pending.includes('lord'))) {
       const defenders = pending.filter((a) => a !== 'warlord') as CharacterId[];
-      if (s.step === 'chooseCharacter') {
+      if (s.step === 'chooseCharacter' || s.step === 'refugeeDecision') {
         if (defenders.every((c) => isAI(s, c))) actor = defenders[0];
       } else if (CHARACTERS.every((c) => isAI(s, c))) actor = 'lord';
       if (!actor && s.step === 'setup' && pending.includes('warlord') && isAI(s, 'warlord')) actor = 'warlord';

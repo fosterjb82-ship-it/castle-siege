@@ -4,7 +4,7 @@ import { canUseFallback, cardPlayError, knightAvailable } from '../siege';
 import type { AbilityPlan, Action, CardPlanInput, CharacterId, GameState, Lane } from '../types';
 import { CHARACTERS, LANES } from '../types';
 import {
-  apparentWarlordCount, buildingsOf, countBuilding, cornersCovering, defendersIn, garrisonRoom, hasBuilding, incomeFor, mainCampLane, sumStrength, troopsAt,
+  apparentWarlordCount, buildingsOf, countBuilding, foodUpkeep, cornersCovering, defendersIn, garrisonRoom, hasBuilding, incomeFor, mainCampLane, sumStrength, troopsAt,
 } from '../util';
 import { aiRng, laneThreat, lanesByThreat } from './common';
 
@@ -154,6 +154,12 @@ export function defenderAI(s: GameState, actor: CharacterId): Action {
   if (s.step === 'setup') {
     const shuffled = [...LANES].sort(() => rnd() - 0.5);
     return { type: 'setupDefenders', militia: shuffled.slice(0, 3), knight: shuffled[0] };
+  }
+  if (s.step === 'refugeeDecision') {
+    // Take them in only if the stores can feed the extra mouths until the relief arrives.
+    const rounds = s.relief?.roundsLeft ?? RULES.relief.rounds;
+    const need = (foodUpkeep(s) + RULES.refugees.foodUpkeep) * rounds;
+    return { type: 'refugees', accept: (s.stock.defender.food ?? 0) >= need };
   }
   if (s.step === 'chooseCharacter') {
     const c = ORDER.find((x) => !s.turn.done.includes(x))!;

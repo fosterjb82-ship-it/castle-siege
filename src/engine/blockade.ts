@@ -7,7 +7,8 @@ import { checkBreaches, feedGarrison, fireRangedEngines, startSiege } from './si
 import type { Action, GameState, Lane } from './types';
 import { CHARACTERS, LANES } from './types';
 import {
-  addTroop, adjacent, apparentWarlordCount, cap, cornersCovering, fail, fmtRes, log, pay, troopsAt, uid,
+  addRes, addTroop, adjacent, apparentWarlordCount, cap, cornersCovering, fail, fmtRes, foodUpkeep as foodUpkeepOf, log, pay,
+  troopsAt, uid,
 } from './util';
 
 const zeroOffsets = (): Record<Lane, number> => ({ N: 0, E: 0, S: 0, W: 0 });
@@ -166,6 +167,13 @@ export function doStratagem(s: GameState, a: Extract<Action, { type: 'stratagem'
   const fx = c.effects.find((e) => e.type === 'stratagem');
   if (!fx) fail(`${c.name} is not a stratagem`);
   const b = s.blockade!;
+  if (fx.kind === 'refugees') {
+    takeFromDeck(s, a.cardId);
+    s.stats.stratagems++;
+    log(s, `🏚 The Warlord burns the villages! Refugees flood to the gates, begging to be let in. The defenders must decide: open the gates (+${RULES.refugees.population} Population, +${RULES.refugees.foodUpkeep} Food upkeep every round) or bar them (the Warlord presses them into labor).`, 'all', 'horns');
+    s.step = 'refugeeDecision';
+    return; // the Warlord's action is spent once the defenders decide
+  }
   if (fx.kind === 'nightMarch') {
     if (!a.to || !adjacent(a.lane, a.to)) fail('Night March moves troops to an adjacent approach');
     const here = troopsAt(s, 'warlord', a.lane, 'approach');
@@ -186,6 +194,23 @@ export function doStratagem(s: GameState, a: Extract<Action, { type: 'stratagem'
   } else fail('Unknown stratagem');
   s.stats.stratagems++;
   log(s, 'Something stirs in the Warlord\'s camp tonight…', 'defender');
+  consumeAction(s, 'warlord');
+}
+
+/** The defenders' answer to Burn the Villages. */
+export function doRefugees(s: GameState, accept: boolean) {
+  if (s.step !== 'refugeeDecision') fail('No refugees at the gates');
+  if (accept) {
+    s.population += RULES.refugees.population;
+    s.refugees = (s.refugees ?? 0) + 1;
+    s.stats.refugees.accepted++;
+    log(s, `The defenders open the gates. ${RULES.refugees.population} more townsfolk join the city, and there are more mouths to feed (Food upkeep now ${foodUpkeepOf(s)} per round).`);
+  } else {
+    addRes(s.stock.warlord, RULES.refugees.refuseGain);
+    s.stats.refugees.refused++;
+    log(s, `The defenders bar the gates. The Warlord presses the refugees into labor: +${fmtRes(RULES.refugees.refuseGain)}.`);
+  }
+  s.step = 'warlordTurn';
   consumeAction(s, 'warlord');
 }
 

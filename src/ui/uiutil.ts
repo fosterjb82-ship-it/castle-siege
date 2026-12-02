@@ -46,7 +46,7 @@ export function activeHumanActor(s: GameState): Actor | null {
 export function activeAIActor(s: GameState): Actor | null {
   const pending = pendingActors(s);
   if (!pending.length) return null;
-  if (s.step === 'chooseCharacter') {
+  if (s.step === 'chooseCharacter' || s.step === 'refugeeDecision') {
     return pending.every((a) => util.isAI(s, a)) ? pending[0] : null;
   }
   if (s.step === 'setup') {

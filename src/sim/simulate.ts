@@ -37,6 +37,7 @@ export interface SimSummary {
   assaultForcedRate: number;
   avgHungryRounds: number;
   avgStratagems: number;
+  refugees: { accepted: number; refused: number };
 }
 
 export function simulate(games: number, difficulty: Difficulty = 'normal', firstSeed = 1): SimSummary {
@@ -47,6 +48,7 @@ export function simulate(games: number, difficulty: Difficulty = 'normal', first
   const played: Record<string, number> = {};
   const raids = { won: 0, lost: 0 };
   let blockade = 0, forced = 0, hungry = 0, strat = 0;
+  const refugees = { accepted: 0, refused: 0 };
   for (let i = 0; i < games; i++) {
     const s = simulateGame(firstSeed + i, difficulty);
     if (s.winner === 'defender') dWins++;
@@ -61,6 +63,7 @@ export function simulate(games: number, difficulty: Difficulty = 'normal', first
     raids.won += s.stats.raids.won; raids.lost += s.stats.raids.lost;
     blockade += s.stats.blockadeRounds; forced += s.stats.assaultForced ? 1 : 0;
     hungry += s.stats.hungryRounds; strat += s.stats.stratagems;
+    refugees.accepted += s.stats.refugees?.accepted ?? 0; refugees.refused += s.stats.refugees?.refused ?? 0;
   }
   const top = (r: Record<string, number>) =>
     Object.entries(r).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [card(k).name, v] as [string, number]);
@@ -83,6 +86,7 @@ export function simulate(games: number, difficulty: Difficulty = 'normal', first
     assaultForcedRate: forced / games,
     avgHungryRounds: hungry / games,
     avgStratagems: strat / games,
+    refugees,
   };
 }
 
@@ -98,6 +102,7 @@ export function formatSummary(r: SimSummary): string {
     `Avg Assault rounds played:  ${r.avgSiegeRoundsPlayed.toFixed(2)}`,
     `Avg hungry rounds:          ${r.avgHungryRounds.toFixed(2)}`,
     `Avg stratagems played:      ${r.avgStratagems.toFixed(2)}`,
+    `Refugees (accepted/barred): ${r.refugees.accepted}/${r.refugees.refused}`,
     `Avg Keep HP at end:         ${r.avgKeepHpAtEnd.toFixed(2)}`,
     `Breaches by lane:           ${Object.entries(r.breachesByLane).map(([k, v]) => `${k} ${v}`).join(', ')}`,
     `Raids (won/lost):           ${r.raids.won}/${r.raids.lost}`,

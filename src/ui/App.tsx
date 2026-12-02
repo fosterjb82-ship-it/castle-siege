@@ -5,7 +5,7 @@ import { Board } from './Board';
 import { ChooseCharacterPanel, DraftPanel, HornsPanel, TurnPanel } from './BuildPanel';
 import { Menu } from './Menu';
 import { AssaultBanner, DebugPanel, DeckPeek, EndScreen, HornsBanner, LogPanel, PrivacyScreen, StockPanels } from './Panels';
-import { AssaultDecisionPanel } from './SiegeActions';
+import { AssaultDecisionPanel, RefugeePanel } from './SiegeActions';
 import { SetupPanel, SiegePlanPanel, SiegeResolvePanel } from './SiegePanel';
 import { Viewer, activeAIActor, activeHumanActor, actorName, download, logText, playerOf } from './uiutil';
 
@@ -26,7 +26,7 @@ function humanPlayers(s: GameState) {
 /** Which human player should be holding the device right now (null = no privacy needed). */
 function privacyKey(s: GameState): { key: string; who: string } | null {
   if (humanPlayers(s).length < 2 || s.winner) return null;
-  if (s.step === 'chooseCharacter') {
+  if (s.step === 'chooseCharacter' || s.step === 'refugeeDecision') {
     const owners = new Set(s.config.players.filter((p) => !p.ai && p.controls.some((c) => c !== 'warlord')).map((p) => p.name));
     const name = owners.size === 1 ? [...owners][0] : 'Defenders';
     return { key: name, who: 'the defenders choose who acts next' };
@@ -108,7 +108,7 @@ export function App() {
   if (reveal) viewer = 'all';
   else if (s.config.mode === 'coop') viewer = humanPlayers(s).length ? 'defender' : 'all';
   else if (human) viewer = util.sideOf(human);
-  else if (s.step === 'chooseCharacter') viewer = 'defender';
+  else if (s.step === 'chooseCharacter' || s.step === 'refugeeDecision') viewer = 'defender';
   else viewer = 'public';
 
   const props = { s, dispatch, selected, setSelected };
@@ -118,6 +118,7 @@ export function App() {
   else if (s.step === 'chooseCharacter') panel = human ? <ChooseCharacterPanel {...props} /> : <Waiting />;
   else if (s.step === 'draftPick') panel = human ? <DraftPanel {...props} /> : <Waiting />;
   else if (s.step === 'hornsDecision') panel = human ? <HornsPanel {...props} /> : <Waiting text="The Warlord considers the War Horns…" />;
+  else if (s.step === 'refugeeDecision') panel = human ? <RefugeePanel s={s} dispatch={dispatch} /> : <Waiting text="The defenders decide what to do with the refugees…" />;
   else if (s.step === 'assaultDecision') panel = human ? <AssaultDecisionPanel s={s} dispatch={dispatch} /> : <Waiting text="The Warlord weighs storming the walls…" />;
   else if (s.step === 'defenderTurn' || s.step === 'warlordTurn') {
     panel = human ? <>{<TurnPanel key={`${s.round}-${human}`} {...props} />}<DeckPeek s={s} actor={human} /></> : <Waiting text={`${actorName(s.step === 'warlordTurn' ? 'warlord' : s.turn.current!)} is acting…`} />;

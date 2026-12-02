@@ -153,9 +153,10 @@ export function garrisonRoom(s: GameState): number {
 
 // ---------- Food ----------
 
-/** Food the garrison eats each siege round: 1 per `troopsPerFood` troops (rounded up). */
+/** Food eaten each Siege/Assault round: 1 per `troopsPerFood` troops (rounded up), plus refugee mouths. */
 export function foodUpkeep(s: GameState): number {
-  return Math.ceil(s.troops.filter((t) => t.side === 'defender').length / RULES.food.troopsPerFood);
+  const troops = Math.ceil(s.troops.filter((t) => t.side === 'defender').length / RULES.food.troopsPerFood);
+  return troops + (s.refugees ?? 0) * RULES.refugees.foodUpkeep;
 }
 
 // ---------- What the defenders can see ----------

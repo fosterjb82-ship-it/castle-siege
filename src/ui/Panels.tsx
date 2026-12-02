@@ -36,6 +36,7 @@ export function StockPanels({ s, viewer }: { s: GameState; viewer: Viewer }) {
         <div className="section kv" style={{ fontSize: 12 }}>
           <span>Garrison</span><span>{util.defenderTroopCount(s)} / {util.garrisonCapacity(s)} troops (Str {util.totalDefenderStrength(s)})</span>
           <span>Food upkeep</span><span title="Eaten at the start of each Siege and Assault round: 1 Food per 3 troops. No Food comes in after the War Horns.">{util.foodUpkeep(s)}/round{util.foodUpkeep(s) ? ` · ${Math.floor((s.stock.defender.food ?? 0) / util.foodUpkeep(s))} rounds of food` : ''}{s.hungry ? ' — HUNGRY (−1 Str)' : ''}</span>
+          {(s.refugees ?? 0) > 0 && <><span>Refugees</span><span>{s.refugees} group(s) taken in (+{s.refugees * RULES.refugees.foodUpkeep} Food/round)</span></>}
           <span>Population</span><span title="Townsfolk who can be levied as Militia beyond the cap (Militia Levy)">{s.population ?? 0} townsfolk</span>
           <span>Knight</span><span>{s.knight.downUntilSiegeRound !== null ? 'recovering' : `HP ${s.knight.hp} · ${s.knight.lane ? `${s.knight.lane} bailey` : 'Keep'}`}</span>
         </div>

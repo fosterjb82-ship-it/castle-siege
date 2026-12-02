@@ -205,6 +205,7 @@ export type BuildStep =
   | 'warlordTurn'
   | 'hornsDecision'
   | 'assaultDecision'
+  | 'refugeeDecision'
   | 'draftPick';
 
 export interface TurnState {
@@ -227,6 +228,7 @@ export interface GameStats {
   hungryRounds: number;
   stratagems: number;
   assaultForced: boolean;
+  refugees: { accepted: number; refused: number };
   raids: { won: number; lost: number };
 }
 
@@ -264,6 +266,8 @@ export interface GameState {
   population: number;
   /** The garrison couldn't be fed this round: every defender troop −1 Strength. */
   hungry: boolean;
+  /** Refugee groups taken in (each adds Food upkeep every round). */
+  refugees: number;
   /** Relief army clock: starts at the War Horns; defenders win when it reaches 0 with the Keep standing. */
   relief: { roundsLeft: number } | null;
   /**
@@ -312,6 +316,7 @@ export type Action =
   | { type: 'levy'; actor: CharacterId; lane: Lane }
   | { type: 'emplace'; cardId: string; lane: Lane; target?: 'gate' | 'wall' | 'tower' }
   | { type: 'stratagem'; cardId: string; lane: Lane; to?: Lane; count?: number }
+  | { type: 'refugees'; accept: boolean }
   | { type: 'orderAssault' }
   | { type: 'holdSiege' }
   | { type: 'harass'; lane: Lane; buildingUid?: number }

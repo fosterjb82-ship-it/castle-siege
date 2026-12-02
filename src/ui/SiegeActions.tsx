@@ -77,7 +77,7 @@ export function SiegeActions({ s, actor, run }: { s: GameState; actor: Actor; ru
       </div>
       <div className="section">
         <h3>Stratagems 🌙</h3>
-        {!strats.length && <div className="muted">No stratagem cards in your siege deck (draft Night March or Campfires from the Tactics deck).</div>}
+        {!strats.length && <div className="muted">No stratagem cards in your siege deck (draft Night March, Campfires or Burn the Villages from the Tactics deck).</div>}
         {strats.includes('night_march') && (
           <div className="row">
             <b>Night March:</b> up to
@@ -90,6 +90,12 @@ export function SiegeActions({ s, actor, run }: { s: GameState; actor: Actor; ru
           <div className="row">
             <b>Campfires:</b> in the <LaneSelect value={lane} onChange={setLane} /> approach
             <button onClick={() => run({ type: 'stratagem', cardId: 'campfires', lane })}>Light false fires (+{RULES.stratagems.campfiresPhantom})</button>
+          </div>
+        )}
+        {strats.includes('burn_the_villages') && (
+          <div className="row">
+            <b>Burn the Villages:</b> drive refugees to the gates. The defenders must feed them or let you put them to work.
+            <button onClick={() => run({ type: 'stratagem', cardId: 'burn_the_villages', lane: 'N' })}>Burn the villages</button>
           </div>
         )}
         <div className="muted" style={{ fontSize: 12 }}>
@@ -110,6 +116,31 @@ export function AssaultDecisionPanel({ s, dispatch }: { s: GameState; dispatch: 
       <div className="row">
         <button className="danger" onClick={() => dispatch({ type: 'orderAssault' })}>⚔ Order the Assault</button>
         <button onClick={() => dispatch({ type: 'holdSiege' })}>Tighten the blockade</button>
+      </div>
+    </div>
+  );
+}
+
+export function RefugeePanel({ s, dispatch }: { s: GameState; dispatch: (a: Action) => string | null }) {
+  const r = RULES.refugees;
+  const upkeep = util.foodUpkeep(s);
+  const food = s.stock.defender.food ?? 0;
+  const rounds = s.relief?.roundsLeft ?? 0;
+  const lasts = (u: number) => (u ? Math.floor(food / u) : rounds);
+  return (
+    <div className="col">
+      <h2>🏚 Refugees at the gates</h2>
+      <p>The Warlord has burned the villages. Families from the countryside crowd the gates, begging to be let in. The defenders decide together.</p>
+      <div className="section">
+        <h3>Open the gates</h3>
+        <p>+{r.population} Population (more townsfolk to Levy as Militia), but <b>+{r.foodUpkeep} Food upkeep every round</b> for the rest of the game.
+          Food {food}: lasts {lasts(upkeep + r.foodUpkeep)} round(s) instead of {lasts(upkeep)}. The relief army is {rounds} rounds away.</p>
+        <button className="primary" onClick={() => dispatch({ type: 'refugees', accept: true })}>Open the gates</button>
+      </div>
+      <div className="section">
+        <h3>Bar the gates</h3>
+        <p>The refugees are left outside, and the Warlord presses them into labor: he gains <b>{resText(r.refuseGain)}</b>.</p>
+        <button className="danger" onClick={() => dispatch({ type: 'refugees', accept: false })}>Bar the gates</button>
       </div>
     </div>
   );

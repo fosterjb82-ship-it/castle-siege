@@ -74,6 +74,7 @@ export function createGame(opts: NewGameOptions = {}): GameState {
     intel: [],
     population: RULES.garrison.startingPopulation,
     hungry: false,
+    refugees: 0,
     relief: null,
     blockade: null,
     turn: { done: [], current: null, actionsLeft: 0, warlordActionsLeft: 0, abilityUsed: {}, returnStep: null },
@@ -84,7 +85,7 @@ export function createGame(opts: NewGameOptions = {}): GameState {
     winner: null,
     winReason: '',
     nextUid: 1,
-    stats: { firstBreach: null, breaches: [], cardsPlayed: {}, drafted: {}, hornsRound: null, blockadeRounds: 0, hungryRounds: 0, stratagems: 0, assaultForced: false, raids: { won: 0, lost: 0 } },
+    stats: { firstBreach: null, breaches: [], cardsPlayed: {}, drafted: {}, hornsRound: null, blockadeRounds: 0, hungryRounds: 0, stratagems: 0, assaultForced: false, refugees: { accepted: 0, refused: 0 }, raids: { won: 0, lost: 0 } },
   };
 
   // Draft decks from card copies.

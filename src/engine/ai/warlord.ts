@@ -88,6 +88,7 @@ export function warlordCardValue(s: GameState, cardId: string, target: Lane): nu
     case 'decoy_banners': return 1.5;
     case 'night_march': return s.phase === 'siege' ? 0.3 : 5;
     case 'campfires': return s.phase === 'siege' ? 0.3 : 3.5;
+    case 'burn_the_villages': return s.phase === 'siege' ? 0.3 : 4.5;
     case 'spy_in_the_walls': return 1;
     case 'advance': return 2;
     default:
@@ -222,6 +223,8 @@ function warlordBlockadeAction(s: GameState): Action {
     const decoy = LANES.filter((l) => l !== target).sort((a, b) => troopsAt(s, 'warlord', b, 'approach').length - troopsAt(s, 'warlord', a, 'approach').length)[0];
     list.push({ type: 'stratagem', cardId: 'campfires', lane: decoy });
   }
+  // Refugees: either more mouths in the castle or labor for the camp.
+  if (deckHas(s, 'burn_the_villages')) list.push({ type: 'stratagem', cardId: 'burn_the_villages', lane: target });
   // 3. Grow the army and starve the castle.
   if (warlordTroopCount(s) < supplyRating(s)) list.push(...recruitActions(s, target));
   for (const l of LANES) {

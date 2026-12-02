@@ -225,6 +225,23 @@
     "text": "Siege stratagem: as an action, light false campfires. One approach looks like it holds 4 more troops than it does. No effect in the Assault."
   },
   {
+    "id": "burn_the_villages",
+    "name": "Burn the Villages",
+    "side": "warlord",
+    "deck": "tactics",
+    "speed": "scout",
+    "laneRule": "any",
+    "target": "none",
+    "effects": [
+      {
+        "type": "stratagem",
+        "kind": "refugees"
+      }
+    ],
+    "copies": 2,
+    "text": "Siege action: refugees flee to the gates. Defenders choose: open the gates (+3 Population, +1 Food upkeep every round for the rest of the game) or bar them (the Warlord presses the refugees into labor: +3 Timber, +2 Supplies). No effect in the Assault."
+  },
+  {
     "id": "footmen_wave",
     "name": "Footmen Wave",
     "side": "warlord",

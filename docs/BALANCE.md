@@ -22,6 +22,10 @@ Most drafted cards: Footmen Wave, Battering Ram, Raider Band, Burning Oil, Trebu
 
 Caveat: the defender AI plays well. It concentrates every card, troop and the Knight on the visibly threatened lane. Human players may do worse, so try a few human co-op games before drawing firm conclusions.
 
+## Update: refugees (Burn the Villages)
+
+Normal, 100 games: defender win rate 100% (was 99%; within noise), breaches 42%, hungry rounds 1.33 per game. The AI Warlord played the card 23 times; the AI defenders barred the gates 22 times, because their rule only accepts refugees when the stores can feed them until the relief arrives. So in AI games the card mostly acts as +3 Timber / +2 Supplies for the Warlord. Human defenders may gamble on the extra Population; watch for that in playtests. Levers: `rules.refugees.population`, `.foodUpkeep`, `.refuseGain`.
+
 ## Update: three phases (M7) — Build → Siege (blockade) → Assault
 
 `npm run sim -- --games 100`, Normal, seeds 1–100:
